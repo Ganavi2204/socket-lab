@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Lab</title>
+</head>
+
+<body>
+
+    <h3>Socket Lab</h3>
+
+    <!-- Shout -->
+    <div>
+        <input id="text" placeholder="text to shout">
+        <button id="shoutBtn">Shout</button>
+    </div>
+
+    <br>
+
+    <!-- Add -->
+    <div>
+        <input id="a" type="number" placeholder="First number">
+        +
+        <input id="b" type="number" placeholder="Second number">
+        <button id="addBtn">Add</button>
+    </div>
+
+    <br>
+
+    <!-- Output -->
+    <pre id="log"></pre>
+
+    <!-- Socket.IO client library -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+
+        // Connect to server
+        const socket = io();
+
+        // Get output area
+        const log = document.getElementById("log");
+
+        // Function to print messages
+        const print = (line) => {
+            log.textContent += line + "\n";
+        };
+
+
+        // TASK 1: Welcome
+        socket.on("welcome", (data) => {
+            print(`${data.message} You are visitor #${data.visitorNumber}`);
+        });
+
+
+        // TASK 2: Shout
+
+        // Listen for response from server
+        socket.on("shouted", (text) => {
+            print(text);
+        });
+
+        // When button is clicked
+        document.getElementById("shoutBtn").addEventListener("click", () => {
+
+            const text = document.getElementById("text").value;
+
+            socket.emit("shout", text);
+
+        });
+
+
+        // TASK 3: Add
+
+        // Listen for successful addition
+        socket.on("result", (data) => {
+            print(`Sum: ${data.sum}`);
+        });
+
+        // Listen for invalid input
+        socket.on("bad_input", (data) => {
+            print(`Error: ${data.error}`);
+        });
+
+        // When Add button is clicked
+        document.getElementById("addBtn").addEventListener("click", () => {
+    const aValue = document.getElementById("a").value;
+    const bValue = document.getElementById("b").value;
+
+    const a = aValue === "" ? null : Number(aValue);
+    const b = bValue === "" ? null : Number(bValue);
+
+    socket.emit("add", { a, b });
+});
+
+        
+
+    </script>
+
+</body>
+</html>
